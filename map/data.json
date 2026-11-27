@@ -193,7 +193,6 @@
         "buff": "Troop DEF +8%",
         "OWNER": "LGN",
         "touching": [
-          "FRA",
           "LGN",
           "MCC",
           "PTG"
@@ -214,7 +213,7 @@
         "icon": "armory",
         "level": 4,
         "buff": "Troop DEF +8%",
-        "OWNER": "MCC",
+        "OWNER": "FRA",
         "touching": [
           "FRA",
           "hob",
@@ -1301,7 +1300,7 @@
         "icon": "harvest",
         "level": 1,
         "buff": "Resource Production Speed +5%",
-        "OWNER": "RSE",
+        "OWNER": "RHb",
         "touching": [
           "RHb",
           "RSE"

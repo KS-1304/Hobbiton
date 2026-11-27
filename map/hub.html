@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>H0B Hub Layout</title>
+
+    <link rel="stylesheet" type="text/css" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <link rel="stylesheet" type="text/css"
+        href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate.min.js"></script>
+
+    <style>
+        :root {
+            --eu: #1f77b4;
+            --us: #8e44ad;
+            --pick: #ffd400;
+            --text: #222;
+            --muted: #666;
+            --panel: rgba(255, 255, 255, 0.95);
+            --line: #ddd;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background: #e8eef0;
+        }
+
+        #map {
+            position: absolute;
+            inset: 0;
+            background: #e8eef0;
+        }
+
+        .leaflet-control-rotate {
+            visibility: hidden;
+        }
+
+        /* Side panel (bottom sheet on phones) */
+        #panel {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            bottom: 10px;
+            width: 340px;
+            z-index: 1000;
+            background: var(--panel);
+            border-radius: 6px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #panel header {
+            position: relative;
+            padding: 10px 12px 6px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        #panel h1 {
+            font-size: 17px;
+            margin: 0 0 4px;
+        }
+
+        #panel .sub {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        #panel .nav a {
+            font-size: 12px;
+            color: var(--text);
+            margin-right: 10px;
+        }
+
+        #toggle {
+            display: none;
+        }
+
+        .search {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .search input {
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 16px;
+            padding: 7px 8px;
+            border: 1px solid #bbb;
+            border-radius: 4px;
+        }
+
+        #card {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--line);
+            font-size: 14px;
+            line-height: 20px;
+        }
+
+        #card:empty {
+            display: none;
+        }
+
+        #card .coords {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 4px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #card button {
+            font-size: 13px;
+            padding: 4px 10px;
+            border: 1px solid #bbb;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .warn {
+            color: #b35900;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .tabs button {
+            flex: 1;
+            padding: 7px 4px;
+            border: none;
+            background: transparent;
+            font-size: 13px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tabs button.on {
+            border-bottom-color: currentColor;
+            font-weight: bold;
+        }
+
+        #list {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            font-size: 13px;
+        }
+
+        #list table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        #list col.c-rank {
+            width: 34px;
+        }
+
+        #list col.c-pow {
+            width: 58px;
+        }
+
+        #list col.c-xy {
+            width: 84px;
+        }
+
+        #list td.name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #list th {
+            position: sticky;
+            top: 0;
+            background: #f4f4f4;
+            text-align: left;
+            font-weight: normal;
+            color: var(--muted);
+            padding: 4px 6px;
+        }
+
+        #list td {
+            padding: 3px 6px;
+            border-top: 1px solid #eee;
+            white-space: nowrap;
+        }
+
+        #list td.name {
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        #list td.num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #list tr {
+            cursor: pointer;
+        }
+
+        #list tr:hover td {
+            background: #f0f6ff;
+        }
+
+        #list tr.sel td {
+            background: #fff4b3;
+        }
+
+        #list .ring-head td {
+            background: #fafafa;
+            color: var(--muted);
+            font-size: 12px;
+            cursor: default;
+        }
+
+        #list .empty {
+            color: #999;
+            font-style: italic;
+        }
+
+        footer {
+            padding: 6px 12px 8px;
+            border-top: 1px solid var(--line);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        footer .key span {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            vertical-align: -1px;
+            margin: 0 4px 0 8px;
+            border: 1px solid #555;
+        }
+
+        footer .key span:first-child {
+            margin-left: 0;
+        }
+
+        footer button {
+            font-size: 12px;
+            padding: 3px 8px;
+            margin-top: 6px;
+            border: 1px solid #bbb;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* Labels drawn on the map */
+        .lbl {
+            background: none;
+            border: none;
+        }
+
+        .lbl div {
+            /* absolutely positioned so the box shrinks to the text and -50% really centres it on the anchor */
+            position: absolute;
+            left: 0;
+            top: 0;
+            transform: translate(-50%, -50%);
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: bold;
+            color: #111;
+            text-shadow: 0 0 3px white, 0 0 3px white;
+            pointer-events: none;
+            text-align: center;
+        }
+
+        .lbl.big div {
+            font-size: 14px;
+        }
+
+        .z-far .lbl.slot div,
+        .z-far .lbl.rss div {
+            display: none;
+        }
+
+        .z-mid .lbl.slot .nm {
+            display: none;
+        }
+
+        .z-near .lbl.slot .rk {
+            display: none;
+        }
+
+        /* Roster editor */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 5000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            width: 560px;
+            max-width: calc(100vw - 32px);
+            max-height: calc(100vh - 32px);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .modal h3 {
+            margin: 0;
+        }
+
+        .modal p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .modal.wide {
+            width: 980px;
+            height: calc(100vh - 32px);
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .ed-bar {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .ed-bar input {
+            flex: 1;
+            min-width: 0;
+            font-size: 14px;
+            padding: 6px 8px;
+            border: 1px solid #bbb;
+            border-radius: 4px;
+        }
+
+        .ed-bar button {
+            padding: 6px 10px;
+            border: 1px solid #bbb;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .ed-count {
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .ed-wrap {
+            flex: 1;
+            overflow: auto;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+        }
+
+        table.ed {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 13px;
+        }
+
+        table.ed th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: #f4f4f4;
+            text-align: left;
+            font-weight: normal;
+            color: var(--muted);
+            padding: 5px 6px;
+            white-space: nowrap;
+        }
+
+        table.ed td {
+            padding: 3px 6px;
+            border-top: 1px solid #eee;
+            white-space: nowrap;
+        }
+
+        table.ed input,
+        table.ed select {
+            font-size: 13px;
+            padding: 3px 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            box-sizing: border-box;
+        }
+
+        table.ed .f-name {
+            width: 190px;
+        }
+
+        table.ed .num {
+            width: 80px;
+            text-align: right;
+        }
+
+        table.ed .short {
+            width: 72px;
+        }
+
+        table.ed input.bad {
+            border-color: #d32f2f;
+            background: #fdecea;
+        }
+
+        table.ed .f-pos {
+            width: 52px;
+            text-align: right;
+        }
+
+        table.ed .mv button {
+            border: 1px solid #ccc;
+            background: white;
+            border-radius: 3px;
+            padding: 0 4px;
+            margin-right: 2px;
+            cursor: pointer;
+            font-size: 15px;
+            line-height: 20px;
+        }
+
+        table.ed .mv button:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+
+        table.ed tr.ed-head td {
+            position: sticky;
+            top: 27px;
+            background: #fafafa;
+            font-weight: bold;
+            padding: 6px;
+            border-top: 2px solid var(--line);
+        }
+
+        table.ed tr.ed-head td::after {
+            content: " · " attr(data-n) " players";
+            font-weight: normal;
+            color: var(--muted);
+        }
+
+        table.ed .f-del {
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: #999;
+            font-size: 16px;
+        }
+
+        table.ed .f-del:hover {
+            color: #d32f2f;
+        }
+
+        .modal .btns {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .modal .btns button {
+            padding: 7px 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: #e0e0e0;
+        }
+
+        .modal .btns .primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        #problems {
+            font-size: 12px;
+            color: #b35900;
+            padding: 0 12px;
+        }
+
+        #problems:empty {
+            display: none;
+        }
+
+        @media (max-width: 700px) {
+            #panel {
+                top: auto;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                width: auto;
+                height: 55vh;
+                border-radius: 10px 10px 0 0;
+            }
+
+            #panel.min {
+                height: auto;
+            }
+
+            #panel.min> :not(header):not(.search):not(#card) {
+                display: none;
+            }
+
+            #panel #toggle {
+                display: block;
+                position: absolute;
+                top: 8px;
+                right: 10px;
+                font-size: 12px;
+                padding: 2px 8px;
+                border: 1px solid #bbb;
+                background: white;
+                border-radius: 4px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="map"></div>
+
+    <div id="panel">
+        <header>
+            <button id="toggle" type="button">Hide list</button>
+            <h1>H0B Hub: where to teleport</h1>
+            <div class="sub" id="sub"></div>
+            <div class="nav"><a href="../"><span class="mdi mdi-home"></span> Home</a><a href="./"><span
+                        class="mdi mdi-map"></span> World map</a></div>
+        </header>
+        <div class="search">
+            <input id="find" type="search" placeholder="Find your name…" autocomplete="off" list="names">
+            <datalist id="names"></datalist>
+        </div>
+        <div id="card"></div>
+        <div class="tabs" id="tabs"></div>
+        <div id="problems"></div>
+        <div id="list"></div>
+        <footer>
+            <div class="key"><span style="background:var(--eu)"></span>EU trap <span
+                    style="background:var(--us)"></span>US trap <span
+                    style="background:#d7b98e"></span>alliance resource <span
+                    style="background:#2e7d32"></span>our banner</div>
+            <button id="edit" type="button"><span class="mdi mdi-pencil"></span> Edit roster</button>
+            <button id="export" type="button"><span class="mdi mdi-download"></span> Export roster</button>
+        </footer>
+    </div>
+
+    <script>
+        var COLORS = { EU: getComputedStyle(document.documentElement).getPropertyValue('--eu').trim() || '#1f77b4', US: getComputedStyle(document.documentElement).getPropertyValue('--us').trim() || '#8e44ad' };
+        var PICK = '#ffd400';
+
+        var hub = null;          // hub.json: traps, hq, slots, terrain, resources, banners
+        var roster = [];         // [{name, level, tz 'EU'|'US', order (position within the time zone, 1 = nearest the trap)}]
+        var placed = {};         // slot key -> {player, how}
+        var spotOf = {};         // lower-case name -> slot
+        var unplaced = [], problems = [];
+        var slotLayers = {}, slotLabels = {};
+        var selectedKey = null, tab = null;
+
+        function key(s) { return s.x + ',' + s.y; }
+        function esc(v) {
+            return String(v === undefined || v === null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function strength(p) { return p.level || ''; }
+        function trapByName(n) { return hub.traps.find(function (t) { return t.name === n; }); }
+        function trapByRole(r) { return hub.traps.find(function (t) { return t.role === r; }); }
+        function roleOf(s) { var t = trapByName(s.trap); return t ? t.role : ''; }
+
+        // ---------- map
+        var map = L.map('map', {
+            crs: L.CRS.Simple,
+            minZoom: -1,
+            maxZoom: 6,
+            rotate: true,
+            rotateControl: { closeOnZeroBearing: false },
+            bearing: -45,
+            zoomControl: false
+        }).setView([580, 735], 3);
+
+        // A tile x,y covers x-0.5..x+0.5 (same as the world map's click-to-coordinate)
+        function tileBounds(x, y, w, h) { return [[y - 0.5, x - 0.5], [y + h - 0.5, x + w - 0.5]]; }
+        function label(x, y, html, cls) {
+            return L.marker([y, x], { icon: L.divIcon({ className: 'lbl ' + (cls || ''), html: '<div>' + html + '</div>', iconSize: [0, 0] }), interactive: false, keyboard: false });
+        }
+
+        function updateZoomClass() {
+            var z = map.getZoom(), c = map.getContainer().classList;
+            c.toggle('z-far', z < 2.5); c.toggle('z-mid', z >= 2.5 && z < 5); c.toggle('z-near', z >= 5);
+        }
+        map.on('zoomend', updateZoomClass);
+
+        // Fit the hub into the part of the screen the panel doesn't cover
+        function fitHub(points) {
+            var phone = window.innerWidth <= 700;
+            var pad = phone ? [0, Math.round(window.innerHeight * 0.55)] : [document.getElementById('panel').offsetWidth + 20, 0];
+            map.fitBounds(L.latLngBounds(points), { paddingTopLeft: [20, 20], paddingBottomRight: [pad[0] + 20, pad[1] + 20] });
+        }
+
+        function drawStatic() {
+            hub.terrain.forEach(function (t) {
+                var lake = t.kind === 'lake';
+                L.rectangle(tileBounds(t.x0, t.y0, t.x1 - t.x0 + 1, t.y1 - t.y0 + 1), {
+                    color: lake ? '#5aa9d6' : '#8a8a8a', weight: 0, fillColor: lake ? '#9fd3f0' : '#b5b5b5', fillOpacity: 0.8, interactive: false
+                }).addTo(map);
+            });
+            // Alliance resource buildings (2x2, fixed for days)
+            var RSS_ICON = { 'Farm': 'mdi-barley', 'Woodmill': 'mdi-pine-tree', 'Quarry': 'mdi-pickaxe', 'Iron Mine': 'mdi-anvil' };
+            (hub.resources || []).forEach(function (r) {
+                L.rectangle(tileBounds(r.x, r.y, 2, 2), { color: '#6d4c41', weight: 1, fillColor: '#d7b98e', fillOpacity: 0.95 })
+                    .bindTooltip(esc(r.kind) + '<br>X:' + r.x + ' Y:' + r.y).addTo(map);
+                label(r.x + 0.5, r.y + 0.5, '<span class="mdi ' + (RSS_ICON[r.kind] || 'mdi-cube') + '" style="font-size:14px;color:#4e342e"></span>', 'rss').addTo(map);
+            });
+            // Banners touching a town (1x1)
+            (hub.banners || []).forEach(function (b) {
+                L.rectangle(tileBounds(b.x, b.y, 1, 1), { color: '#2e7d32', weight: 1, fillColor: '#2e7d32', fillOpacity: 0.85 })
+                    .bindTooltip(esc(b.owner) + ' banner<br>X:' + b.x + ' Y:' + b.y).addTo(map);
+            });
+            hub.traps.forEach(function (t) {
+                L.rectangle(tileBounds(t.x, t.y, 3, 3), {
+                    color: '#333', weight: 2, fillColor: COLORS[t.role] || '#888', fillOpacity: 0.9
+                }).bindTooltip(t.name + ' bear trap (' + t.role + ')<br>X:' + t.x + ' Y:' + t.y).addTo(map);
+                label(t.x + 1, t.y + 1, '<span style="color:white;text-shadow:0 0 3px #000">' + esc(t.name) + '<br>' + esc(t.role) + '</span>', 'big').addTo(map);
+            });
+            var h = hub.hq;
+            L.rectangle(tileBounds(h.x, h.y, 3, 3), { color: '#b71c1c', weight: 2, dashArray: h.built ? null : '4 3', fillColor: '#e57373', fillOpacity: 0.85 })
+                .bindTooltip('HQ' + (h.built ? '' : ' (planned)') + '<br>X:' + h.x + ' Y:' + h.y).addTo(map);
+            label(h.x + 1, h.y + 1, 'HQ', 'big').addTo(map);
+
+            hub.slots.forEach(function (s) {
+                var r = L.rectangle(tileBounds(s.x, s.y, 2, 2), { weight: 1 }).addTo(map);
+                r.on('click', function () { select(key(s), false); });
+                slotLayers[key(s)] = r;
+                slotLabels[key(s)] = label(s.x + 0.5, s.y + 0.5, '', 'slot').addTo(map);
+            });
+            var all = hub.slots.map(function (s) { return [s.y, s.x]; });
+            hub.traps.forEach(function (t) { all.push([t.y, t.x]); });
+            fitHub(all);
+            updateZoomClass();
+        }
+
+        function styleSlots() {
+            hub.slots.forEach(function (s) {
+                var k = key(s), p = placed[k], c = COLORS[roleOf(s)] || '#888', sel = k === selectedKey;
+                slotLayers[k].setStyle({
+                    color: sel ? PICK : '#333', weight: sel ? 4 : 1,
+                    fillColor: c, fillOpacity: p ? 0.6 : 0.15
+                });
+                if (sel) slotLayers[k].bringToFront();
+                var nm = p ? esc(p.player.name.length > 12 ? p.player.name.slice(0, 11) + '…' : p.player.name) : '';
+                slotLabels[k].setIcon(L.divIcon({
+                    className: 'lbl slot', iconSize: [0, 0],
+                    html: '<div><span class="rk">' + s.rank + '</span><span class="nm">' + (nm || '<span style="color:#888">' + s.rank + '</span>') + '</span></div>'
+                }));
+            });
+        }
+
+        // ---------- allocation: by position, nearest the trap for their time zone; overflow to the other trap
+        function allocate() {
+            placed = {}; spotOf = {}; unplaced = []; problems = [];
+            var free = {}; hub.slots.forEach(function (s) { free[key(s)] = s; });
+            var seen = {};
+            function put(p, s, how) { placed[key(s)] = { player: p, how: how }; spotOf[p.name.toLowerCase()] = s; delete free[key(s)]; }
+            var players = roster.filter(function (p) {
+                var n = p.name.toLowerCase();
+                if (seen[n]) { problems.push('"' + p.name + '" is listed twice'); return false; }
+                seen[n] = true; return true;
+            });
+            // by position within the time zone (1 = nearest the trap)
+            var rest = players.slice().sort(function (a, b) { return (a.order || 1e9) - (b.order || 1e9); });
+            var byTrap = {};
+            hub.traps.forEach(function (t) { byTrap[t.name] = hub.slots.filter(function (s) { return s.trap === t.name; }).sort(function (a, b) { return a.rank - b.rank; }); });
+            var left = [];
+            rest.forEach(function (p) {
+                var t = trapByRole(p.tz), s = t && byTrap[t.name].find(function (s) { return free[key(s)]; });
+                if (s) put(p, s, 'home'); else left.push(p);
+            });
+            var anyOrder = hub.slots.slice().sort(function (a, b) { return a.ring - b.ring || a.rank - b.rank; });
+            left.forEach(function (p) {
+                var s = anyOrder.find(function (s) { return free[key(s)]; });
+                if (s) put(p, s, 'overflow'); else unplaced.push(p);
+            });
+        }
+
+        // ---------- panel
+        function slotCard(s) {
+            var p = placed[key(s)], t = trapByName(s.trap);
+            var h = '';
+            if (p) h += '<b>' + esc(p.player.name) + '</b>' + (strength(p.player) ? ' · ' + esc(strength(p.player)) : '') + (p.player.tz ? ' · ' + esc(p.player.tz) : '') + '<br>';
+            else h += '<b>Free spot</b><br>';
+            h += '<div class="coords">X:' + s.x + ' Y:' + s.y + '</div>';
+            h += esc(t.name) + ' trap (' + esc(t.role) + ') · ring ' + s.ring + ' · spot #' + s.rank;
+            if (p && p.how === 'overflow') h += '<br><span class="warn">Other time zone\'s trap: your own trap is full.</span>';
+            h += '<br><button type="button" id="copy">Copy coordinates</button>';
+            return h;
+        }
+
+        function renderCard() {
+            var card = document.getElementById('card');
+            var s = selectedKey && hub.slots.find(function (s) { return key(s) === selectedKey; });
+            card.innerHTML = s ? slotCard(s) : '';
+            var b = document.getElementById('copy');
+            if (b) b.onclick = function () {
+                var txt = 'X:' + s.x + ' Y:' + s.y;
+                (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { prompt('Copy:', txt); });
+            };
+        }
+
+        function renderTabs() {
+            var el = document.getElementById('tabs'); el.innerHTML = '';
+            hub.traps.forEach(function (t) {
+                var b = document.createElement('button');
+                b.type = 'button'; b.style.color = COLORS[t.role] || '#333';
+                var n = hub.slots.filter(function (s) { return s.trap === t.name; }).length;
+                var used = hub.slots.filter(function (s) { return s.trap === t.name && placed[key(s)]; }).length;
+                b.textContent = t.name + ' ' + t.role + ' (' + used + '/' + n + ')';
+                if (tab === t.name) b.className = 'on';
+                b.onclick = function () { tab = t.name; renderTabs(); renderList(); };
+                el.appendChild(b);
+            });
+        }
+
+        function renderList() {
+            var rows = '', ring = 0;
+            hub.slots.filter(function (s) { return s.trap === tab; }).sort(function (a, b) { return a.rank - b.rank; }).forEach(function (s) {
+                if (s.ring !== ring) { ring = s.ring; rows += '<tr class="ring-head"><td colspan="4">Ring ' + ring + (ring === 1 ? ' (touching the trap)' : ' (touching ring ' + (ring - 1) + ')') + '</td></tr>'; }
+                var p = placed[key(s)];
+                rows += '<tr data-k="' + key(s) + '"' + (key(s) === selectedKey ? ' class="sel"' : '') + '><td class="num">' + s.rank + '</td><td class="name">' +
+                    (p ? esc(p.player.name) + (p.how === 'overflow' ? ' <span class="warn" title="other time zone">*</span>' : '') : '<span class="empty">free</span>') +
+                    '</td><td class="num">' + (p ? esc(strength(p.player)) : '') + '</td><td>' + s.x + ',' + s.y + '</td></tr>';
+            });
+            if (unplaced.length) rows += '<tr class="ring-head"><td colspan="4"><span class="warn">No spot left (' + unplaced.length + '):</span> ' + unplaced.map(function (p) { return esc(p.name); }).join(', ') + '</td></tr>';
+            document.getElementById('list').innerHTML = '<table><colgroup><col class="c-rank"><col><col class="c-pow"><col class="c-xy"></colgroup><tr><th>#</th><th>Player</th><th>Level</th><th>X,Y</th></tr>' + rows + '</table>';
+            document.querySelectorAll('#list tr[data-k]').forEach(function (tr) { tr.onclick = function () { select(tr.getAttribute('data-k'), true); }; });
+            document.getElementById('problems').innerHTML = problems.map(esc).join('<br>');
+        }
+
+        function renderAll() {
+            allocate(); styleSlots(); renderTabs(); renderList(); renderCard();
+            var dl = document.getElementById('names');
+            dl.innerHTML = roster.map(function (p) { return '<option value="' + esc(p.name) + '">'; }).join('');
+            var n = Object.keys(placed).length;
+            document.getElementById('sub').textContent = n + ' of ' + hub.slots.length + ' spots assigned · layout updated ' + hub.updated;
+        }
+
+        function select(k, fly) {
+            selectedKey = k;
+            var s = hub.slots.find(function (s) { return key(s) === k; });
+            if (s && s.trap !== tab) { tab = s.trap; renderTabs(); }
+            styleSlots(); renderList(); renderCard();
+            if (s && fly) {
+                map.setView([s.y + 0.5, s.x + 0.5], Math.max(map.getZoom(), 5), { animate: false });
+                // on phones the panel covers the bottom of the map: centre the spot in the visible part
+                if (window.innerWidth <= 700) map.panBy([0, document.getElementById('panel').offsetHeight / 2], { animate: false });
+            }
+            var tr = document.querySelector('#list tr.sel'); if (tr && !fly) tr.scrollIntoView({ block: 'nearest' });
+            var url = new URL(window.location);
+            var p = placed[k];
+            if (p) url.searchParams.set('find', p.player.name); else url.searchParams.delete('find');
+            window.history.replaceState({}, '', url);
+        }
+
+        function findName(q) {
+            q = (q || '').trim().toLowerCase(); if (!q) return;
+            var s = spotOf[q];
+            if (!s) { var hit = roster.find(function (p) { return p.name.toLowerCase().indexOf(q) !== -1 && spotOf[p.name.toLowerCase()]; }); if (hit) s = spotOf[hit.name.toLowerCase()]; }
+            if (s) { select(key(s), true); return; }
+            var left = unplaced.find(function (p) { return p.name.toLowerCase().indexOf(q) !== -1; });
+            document.getElementById('card').innerHTML = left ? '<b>' + esc(left.name) + '</b>: no spot left in the hub yet. Ask an officer.'
+                    : 'No spot found for "' + esc(q) + '". Ask an officer to add you.';
+        }
+        document.getElementById('find').addEventListener('change', function (e) { findName(e.target.value); });
+        document.getElementById('find').addEventListener('keydown', function (e) { if (e.key === 'Enter') findName(e.target.value); });
+
+        document.getElementById('toggle').onclick = function () {
+            var pn = document.getElementById('panel'); pn.classList.toggle('min');
+            this.textContent = pn.classList.contains('min') ? 'Show list' : 'Hide list';
+        };
+
+        // ---------- roster editing (local only; Export and send the file to publish)
+        // Table editor: players grouped by time zone, in position order (1 = nearest the trap).
+        // ▲/▼ or typing a position moves a player within their group; removing a row drops the player.
+        function spotText(p) {
+            var s = spotOf[p.name.toLowerCase()];
+            if (!s) return '<span class="warn">no spot</span>';
+            return '#' + s.rank + ' <span class="muted">ring ' + s.ring + '</span>';
+        }
+        document.getElementById('edit').onclick = function () {
+            var zones = hub.traps.map(function (t) { return t.role; }).sort();
+            var bg = document.createElement('div'); bg.className = 'modal-bg';
+            bg.innerHTML = '<div class="modal wide"><h3>Edit roster</h3>' +
+                '<p>Each time zone is filled in <b>position</b> order: position 1 gets the spot nearest the trap. Use ▲ ▼ or type a position to move someone. ' +
+                'Changes stay in this browser until you <b>Export roster</b> and send the file to KHobbits.</p>' +
+                '<div class="ed-bar"><input type="search" class="ed-filter" placeholder="Filter by name…" autocomplete="off">' +
+                '<button type="button" class="ed-add"><span class="mdi mdi-account-plus"></span> Add player</button><span class="ed-count muted"></span></div>' +
+                '<div class="ed-wrap"><table class="ed"><thead><tr><th>Position</th><th></th><th>Name</th><th>Level</th><th>Time zone</th><th>Spot now</th><th></th></tr></thead><tbody></tbody></table></div>' +
+                '<div class="btns"><button type="button" class="cancel">Cancel</button><button type="button" class="primary">Apply</button></div></div>';
+            document.body.appendChild(bg);
+            var tbody = bg.querySelector('tbody'), filter = bg.querySelector('.ed-filter'), count = bg.querySelector('.ed-count');
+
+            // one header row per time zone; player rows follow their header
+            var heads = {};
+            zones.forEach(function (z) {
+                var tr = document.createElement('tr'); tr.className = 'ed-head';
+                var t = trapByRole(z);
+                tr.innerHTML = '<td colspan="7" style="color:' + (COLORS[z] || '#333') + '">' + esc(z) + ' trap' + (t ? ' (' + esc(t.name) + ')' : '') + '</td>';
+                tbody.appendChild(tr); heads[z] = tr;
+            });
+            function rowsOf(z) { return Array.prototype.filter.call(tbody.querySelectorAll('tr.ed-row'), function (tr) { return tr.querySelector('.f-tz').value === z; }); }
+            function lastOf(z) { var r = rowsOf(z); return r.length ? r[r.length - 1] : heads[z]; }
+            function renumber() {
+                zones.forEach(function (z) {
+                    var r = rowsOf(z);
+                    r.forEach(function (tr, i) {
+                        tr.querySelector('.f-pos').value = i + 1;
+                        tr.querySelector('.f-up').disabled = i === 0;
+                        tr.querySelector('.f-down').disabled = i === r.length - 1;
+                    });
+                    heads[z].firstChild.setAttribute('data-n', r.length);
+                });
+                updateCount();
+            }
+            function placeAt(tr, z, pos) {   // pos 1-based within zone z (clamped)
+                var r = rowsOf(z).filter(function (x) { return x !== tr; });
+                pos = Math.max(1, Math.min(r.length + 1, pos || r.length + 1));
+                var after = pos === 1 ? heads[z] : r[pos - 2];
+                tbody.insertBefore(tr, after.nextSibling);
+                renumber();
+            }
+            function option(v, cur) { return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>'; }
+            function addRow(p) {
+                var z = zones.indexOf(p.tz) !== -1 ? p.tz : zones[0];
+                var tr = document.createElement('tr'); tr.className = 'ed-row'; tr._p = p;
+                tr.innerHTML =
+                    '<td><input class="f-pos" inputmode="numeric" title="Position within the time zone"></td>' +
+                    '<td class="mv"><button type="button" class="f-up" title="Move up"><span class="mdi mdi-chevron-up"></span></button>' +
+                    '<button type="button" class="f-down" title="Move down"><span class="mdi mdi-chevron-down"></span></button></td>' +
+                    '<td><input class="f-name" value="' + esc(p.name) + '" placeholder="Name"></td>' +
+                    '<td><input class="f-level short" value="' + esc(p.level || '') + '" placeholder="TG5"></td>' +
+                    '<td><select class="f-tz">' + zones.map(function (v) { return option(v, z); }).join('') + '</select></td>' +
+                    '<td class="spot">' + (p.name ? spotText(p) : '') + '</td>' +
+                    '<td><button type="button" class="f-del" title="Remove player"><span class="mdi mdi-close"></span></button></td>';
+                tbody.insertBefore(tr, lastOf(z).nextSibling);
+                tr.querySelector('.f-up').onclick = function () { placeAt(tr, tr.querySelector('.f-tz').value, +tr.querySelector('.f-pos').value - 1); };
+                tr.querySelector('.f-down').onclick = function () { placeAt(tr, tr.querySelector('.f-tz').value, +tr.querySelector('.f-pos').value + 1); };
+                tr.querySelector('.f-pos').addEventListener('change', function () { placeAt(tr, tr.querySelector('.f-tz').value, parseInt(this.value, 10)); });
+                tr.querySelector('.f-tz').addEventListener('change', function () { placeAt(tr, this.value, 0); tr.scrollIntoView({ block: 'nearest' }); });
+                tr.querySelector('.f-del').onclick = function () { tr.remove(); renumber(); };
+                return tr;
+            }
+            function updateCount() {
+                var q = filter.value.trim().toLowerCase(), shown = 0, all = 0;
+                tbody.querySelectorAll('tr.ed-row').forEach(function (tr) {
+                    all++;
+                    var hit = !q || tr.querySelector('.f-name').value.toLowerCase().indexOf(q) !== -1;
+                    tr.style.display = hit ? '' : 'none'; if (hit) shown++;
+                });
+                count.textContent = (q ? shown + ' of ' : '') + all + ' players';
+            }
+            roster.slice().sort(function (a, b) { return (a.order || 1e9) - (b.order || 1e9); }).forEach(function (p) { addRow(p); });
+            renumber();
+
+            filter.addEventListener('input', updateCount);
+            bg.querySelector('.ed-add').onclick = function () {
+                filter.value = ''; var tr = addRow({ name: '', tz: zones[0] }); renumber();
+                tr.scrollIntoView({ block: 'center' }); tr.querySelector('.f-name').focus();
+            };
+            function close() { bg.remove(); document.removeEventListener('keydown', onKey); }
+            function onKey(e) { if (e.key === 'Escape') close(); }
+            document.addEventListener('keydown', onKey);
+            bg.querySelector('.cancel').onclick = close;
+            bg.addEventListener('click', function (e) { if (e.target === bg) close(); });
+            bg.querySelector('.primary').onclick = function () {
+                var out = [];
+                tbody.querySelectorAll('tr.ed-row').forEach(function (tr) {
+                    var name = tr.querySelector('.f-name').value.trim(); if (!name) return;
+                    out.push({ name: name, tz: tr.querySelector('.f-tz').value, level: tr.querySelector('.f-level').value.trim().toUpperCase(), order: +tr.querySelector('.f-pos').value });
+                });
+                roster = out;
+                try { localStorage.setItem('hubRosterDraft', JSON.stringify(roster)); } catch (e) { }
+                close(); renderAll();
+            };
+        };
+        document.getElementById('export').onclick = function () {
+            var out = {
+                updated: new Date().toISOString().slice(0, 10),
+                note: 'order = position within the time zone (1 = nearest the trap).',
+                players: roster.slice().sort(function (a, b) { return a.tz.localeCompare(b.tz) || (a.order || 1e9) - (b.order || 1e9); })
+                    .map(function (p) { return { name: p.name, tz: p.tz, level: p.level || '', order: p.order }; })
+            };
+            var a = document.createElement('a');
+            a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(out, null, 2));
+            a.download = 'hub-roster.json'; a.click();
+        };
+
+        // ---------- load
+        Promise.all([
+            fetch('hub.json').then(function (r) { return r.json(); }),
+            fetch('hub-roster.json').then(function (r) { return r.ok ? r.json() : { players: [] }; }).catch(function () { return { players: [] }; })
+        ]).then(function (res) {
+            hub = res[0];
+            roster = (res[1].players || []).map(function (p) { return { name: String(p.name), level: p.level || '', order: +p.order || 0, tz: p.tz || '' }; });
+            try {
+                var draft = JSON.parse(localStorage.getItem('hubRosterDraft') || 'null');
+                if (draft && draft.length && confirm('Use your unsaved roster edits from this browser?')) roster = draft;
+                else localStorage.removeItem('hubRosterDraft');
+            } catch (e) { }
+            tab = hub.traps[0].name;
+            drawStatic(); renderAll();
+            var q = new URLSearchParams(window.location.search).get('find');
+            if (q) { document.getElementById('find').value = q; findName(q); }
+        }).catch(function (e) {
+            console.error(e); alert('Could not load hub.json');
+        });
+    </script>
+</body>
+
+</html>
