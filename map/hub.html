@@ -690,8 +690,15 @@
                 if (seen[n]) { problems.push('"' + p.name + '" is listed twice'); return false; }
                 seen[n] = true; return true;
             });
-            // by position within the time zone (1 = nearest the trap)
-            var rest = players.slice().sort(function (a, b) { return (a.order || 1e9) - (b.order || 1e9); });
+            // players who have already moved in keep their spot ("slot": "x,y")
+            players.forEach(function (p) {
+                if (!p.slot) return;
+                var s = free[p.slot];
+                if (s) put(p, s, 'moved'); else problems.push(p.name + ': ' + p.slot + ' is not a free hub spot');
+            });
+            // everyone else by position within the time zone (1 = nearest the trap)
+            var rest = players.filter(function (p) { return !spotOf[p.name.toLowerCase()]; })
+                .sort(function (a, b) { return (a.order || 1e9) - (b.order || 1e9); });
             var byTrap = {};
             hub.traps.forEach(function (t) { byTrap[t.name] = hub.slots.filter(function (s) { return s.trap === t.name; }).sort(function (a, b) { return a.rank - b.rank; }); });
             var left = [];
@@ -715,6 +722,7 @@
             h += '<div class="coords">X:' + s.x + ' Y:' + s.y + '</div>';
             h += esc(t.name) + ' trap (' + esc(t.role) + ') · ring ' + s.ring + ' · spot #' + s.rank;
             if (p && p.how === 'overflow') h += '<br><span class="warn">Other time zone\'s trap: your own trap is full.</span>';
+            if (p && p.how === 'moved') h += '<br><span class="mdi mdi-lock"></span> Already moved in.';
             h += '<br><button type="button" id="copy">Copy coordinates</button>';
             return h;
         }
@@ -750,7 +758,8 @@
                 if (s.ring !== ring) { ring = s.ring; rows += '<tr class="ring-head"><td colspan="4">Ring ' + ring + (ring === 1 ? ' (touching the trap)' : ' (touching ring ' + (ring - 1) + ')') + '</td></tr>'; }
                 var p = placed[key(s)];
                 rows += '<tr data-k="' + key(s) + '"' + (key(s) === selectedKey ? ' class="sel"' : '') + '><td class="num">' + s.rank + '</td><td class="name">' +
-                    (p ? esc(p.player.name) + (p.how === 'overflow' ? ' <span class="warn" title="other time zone">*</span>' : '') : '<span class="empty">free</span>') +
+                    (p ? esc(p.player.name) + (p.how === 'overflow' ? ' <span class="warn" title="other time zone">*</span>' : '') +
+                        (p.how === 'moved' ? ' <span class="mdi mdi-lock muted" title="already moved in"></span>' : '') : '<span class="empty">free</span>') +
                     '</td><td class="num">' + (p ? esc(strength(p.player)) : '') + '</td><td>' + s.x + ',' + s.y + '</td></tr>';
             });
             if (unplaced.length) rows += '<tr class="ring-head"><td colspan="4"><span class="warn">No spot left (' + unplaced.length + '):</span> ' + unplaced.map(function (p) { return esc(p.name); }).join(', ') + '</td></tr>';
@@ -817,7 +826,7 @@
                 'Changes stay in this browser until you <b>Export roster</b> and send the file to KHobbits.</p>' +
                 '<div class="ed-bar"><input type="search" class="ed-filter" placeholder="Filter by name…" autocomplete="off">' +
                 '<button type="button" class="ed-add"><span class="mdi mdi-account-plus"></span> Add player</button><span class="ed-count muted"></span></div>' +
-                '<div class="ed-wrap"><table class="ed"><thead><tr><th>Position</th><th></th><th>Name</th><th>Level</th><th>Time zone</th><th>Spot now</th><th></th></tr></thead><tbody></tbody></table></div>' +
+                '<div class="ed-wrap"><table class="ed"><thead><tr><th>Position</th><th></th><th>Name</th><th>Level</th><th>Time zone</th><th>Spot now</th><th title="Already moved in: keeps this spot">Moved in</th><th></th></tr></thead><tbody></tbody></table></div>' +
                 '<div class="btns"><button type="button" class="cancel">Cancel</button><button type="button" class="primary">Apply</button></div></div>';
             document.body.appendChild(bg);
             var tbody = bg.querySelector('tbody'), filter = bg.querySelector('.ed-filter'), count = bg.querySelector('.ed-count');
@@ -827,7 +836,7 @@
             zones.forEach(function (z) {
                 var tr = document.createElement('tr'); tr.className = 'ed-head';
                 var t = trapByRole(z);
-                tr.innerHTML = '<td colspan="7" style="color:' + (COLORS[z] || '#333') + '">' + esc(z) + ' trap' + (t ? ' (' + esc(t.name) + ')' : '') + '</td>';
+                tr.innerHTML = '<td colspan="8" style="color:' + (COLORS[z] || '#333') + '">' + esc(z) + ' trap' + (t ? ' (' + esc(t.name) + ')' : '') + '</td>';
                 tbody.appendChild(tr); heads[z] = tr;
             });
             function rowsOf(z) { return Array.prototype.filter.call(tbody.querySelectorAll('tr.ed-row'), function (tr) { return tr.querySelector('.f-tz').value === z; }); }
@@ -863,6 +872,7 @@
                     '<td><input class="f-level short" value="' + esc(p.level || '') + '" placeholder="TG5"></td>' +
                     '<td><select class="f-tz">' + zones.map(function (v) { return option(v, z); }).join('') + '</select></td>' +
                     '<td class="spot">' + (p.name ? spotText(p) : '') + '</td>' +
+                    '<td style="text-align:center"><input type="checkbox" class="f-moved" title="Already moved in: keeps this spot"' + (p.slot ? ' checked' : '') + '></td>' +
                     '<td><button type="button" class="f-del" title="Remove player"><span class="mdi mdi-close"></span></button></td>';
                 tbody.insertBefore(tr, lastOf(z).nextSibling);
                 tr.querySelector('.f-up').onclick = function () { placeAt(tr, tr.querySelector('.f-tz').value, +tr.querySelector('.f-pos').value - 1); };
@@ -898,7 +908,13 @@
                 var out = [];
                 tbody.querySelectorAll('tr.ed-row').forEach(function (tr) {
                     var name = tr.querySelector('.f-name').value.trim(); if (!name) return;
-                    out.push({ name: name, tz: tr.querySelector('.f-tz').value, level: tr.querySelector('.f-level').value.trim().toUpperCase(), order: +tr.querySelector('.f-pos').value });
+                    var q = { name: name, tz: tr.querySelector('.f-tz').value, level: tr.querySelector('.f-level').value.trim().toUpperCase(), order: +tr.querySelector('.f-pos').value };
+                    // "Moved in": keep the spot they had (or have right now, if just ticked)
+                    if (tr.querySelector('.f-moved').checked) {
+                        var cur = tr._p.name && spotOf[tr._p.name.toLowerCase()];
+                        q.slot = tr._p.slot || (cur ? key(cur) : '');
+                    }
+                    out.push(q);
                 });
                 roster = out;
                 try { localStorage.setItem('hubRosterDraft', JSON.stringify(roster)); } catch (e) { }
@@ -910,7 +926,7 @@
                 updated: new Date().toISOString().slice(0, 10),
                 note: 'order = position within the time zone (1 = nearest the trap).',
                 players: roster.slice().sort(function (a, b) { return a.tz.localeCompare(b.tz) || (a.order || 1e9) - (b.order || 1e9); })
-                    .map(function (p) { return { name: p.name, tz: p.tz, level: p.level || '', order: p.order }; })
+                    .map(function (p) { var o = { name: p.name, tz: p.tz, level: p.level || '', order: p.order }; if (p.slot) o.slot = p.slot; return o; })
             };
             var a = document.createElement('a');
             a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(out, null, 2));
@@ -923,7 +939,7 @@
             fetch('hub-roster.json').then(function (r) { return r.ok ? r.json() : { players: [] }; }).catch(function () { return { players: [] }; })
         ]).then(function (res) {
             hub = res[0];
-            roster = (res[1].players || []).map(function (p) { return { name: String(p.name), level: p.level || '', order: +p.order || 0, tz: p.tz || '' }; });
+            roster = (res[1].players || []).map(function (p) { return { name: String(p.name), level: p.level || '', order: +p.order || 0, tz: p.tz || '', slot: p.slot || '' }; });
             try {
                 var draft = JSON.parse(localStorage.getItem('hubRosterDraft') || 'null');
                 if (draft && draft.length && confirm('Use your unsaved roster edits from this browser?')) roster = draft;

@@ -1,42 +1,48 @@
 {
-  "updated": "2026-11-27",
+  "updated": "2026-12-02",
   "note": "order = position within the time zone (1 = nearest the trap).",
   "players": [
     {
-      "name": "Stubby Claws",
+      "name": "Elle",
       "tz": "EU",
       "level": "TG7",
-      "order": 1
+      "order": 1,
+      "slot": "732,568"
     },
     {
       "name": "ERIK",
       "tz": "EU",
       "level": "TG8",
-      "order": 2
+      "order": 2,
+      "slot": "729,571"
     },
     {
       "name": "HAVOK",
       "tz": "EU",
-      "level": "TG7",
-      "order": 3
+      "level": "TG8",
+      "order": 3,
+      "slot": "734,571"
     },
     {
       "name": "KINGDOM JOHN",
       "tz": "EU",
       "level": "TG7",
-      "order": 4
+      "order": 4,
+      "slot": "731,573"
     },
     {
       "name": "Ariethlak",
       "tz": "EU",
       "level": "TG7",
-      "order": 5
+      "order": 5,
+      "slot": "729,569"
     },
     {
       "name": "Kamikadze",
       "tz": "EU",
       "level": "TG6",
-      "order": 6
+      "order": 6,
+      "slot": "734,569"
     },
     {
       "name": "Minidasu",
@@ -47,17 +53,18 @@
     {
       "name": "The Princess",
       "tz": "EU",
-      "level": "TG6",
-      "order": 8
+      "level": "TG7",
+      "order": 8,
+      "slot": "734,573"
     },
     {
-      "name": "JRMZR",
+      "name": "Arthur Douglas",
       "tz": "EU",
       "level": "TG6",
       "order": 9
     },
     {
-      "name": "Arthur Douglas",
+      "name": "JRMZR",
       "tz": "EU",
       "level": "TG6",
       "order": 10
@@ -66,10 +73,11 @@
       "name": "FlanFleck",
       "tz": "EU",
       "level": "TG5",
-      "order": 11
+      "order": 11,
+      "slot": "732,566"
     },
     {
-      "name": "Lewis 666",
+      "name": "SantaMartins elf",
       "tz": "EU",
       "level": "TG6",
       "order": 12
@@ -78,19 +86,22 @@
       "name": "LoW_OLD_LkR",
       "tz": "EU",
       "level": "TG7",
-      "order": 13
+      "order": 13,
+      "slot": "736,571"
     },
     {
       "name": "chef1",
       "tz": "EU",
       "level": "TG6",
-      "order": 14
+      "order": 14,
+      "slot": "732,575"
     },
     {
       "name": "your real dad",
       "tz": "EU",
       "level": "TG5",
-      "order": 15
+      "order": 15,
+      "slot": "736,569"
     },
     {
       "name": "Barman28",
@@ -102,25 +113,27 @@
       "name": "Brokemyphone",
       "tz": "EU",
       "level": "TG5",
-      "order": 17
+      "order": 17,
+      "slot": "730,575"
     },
     {
       "name": "Hilal9785",
       "tz": "EU",
-      "level": "TG4",
+      "level": "TG5",
       "order": 18
     },
     {
-      "name": "SantaMartins elf",
+      "name": "Lewis 666",
       "tz": "EU",
-      "level": "TG5",
+      "level": "TG6",
       "order": 19
     },
     {
       "name": "RaNjAh",
       "tz": "EU",
-      "level": "TG4",
-      "order": 20
+      "level": "TG5",
+      "order": 20,
+      "slot": "734,575"
     },
     {
       "name": "AnTym",
@@ -129,37 +142,37 @@
       "order": 21
     },
     {
-      "name": "SEDA",
-      "tz": "EU",
-      "level": "TG5",
-      "order": 22
-    },
-    {
-      "name": "badboys",
-      "tz": "EU",
-      "level": "TG5",
-      "order": 23
-    },
-    {
       "name": "babkawkedax",
       "tz": "EU",
       "level": "TG4",
-      "order": 24
+      "order": 22
     },
     {
       "name": "Sentinel",
       "tz": "EU",
       "level": "TG5",
+      "order": 23
+    },
+    {
+      "name": "SEDA",
+      "tz": "EU",
+      "level": "TG6",
+      "order": 24
+    },
+    {
+      "name": "badboys",
+      "tz": "EU",
+      "level": "TG5",
       "order": 25
     },
     {
-      "name": "Bubbelzz",
+      "name": "White_beard",
       "tz": "EU",
       "level": "TG5",
       "order": 26
     },
     {
-      "name": "White_beard",
+      "name": "Bubbelzz",
       "tz": "EU",
       "level": "TG5",
       "order": 27
@@ -177,9 +190,9 @@
       "order": 29
     },
     {
-      "name": "Chispas",
+      "name": "Nico69",
       "tz": "EU",
-      "level": "TG4",
+      "level": "TG5",
       "order": 30
     },
     {
@@ -191,53 +204,54 @@
     {
       "name": "gru",
       "tz": "EU",
-      "level": "TG5",
+      "level": "TG6",
       "order": 32
     },
     {
-      "name": "Trajan",
+      "name": "Chispas",
       "tz": "EU",
-      "level": "TG5",
+      "level": "TG4",
       "order": 33
     },
     {
       "name": "MystiDrey'",
       "tz": "EU",
       "level": "TG4",
-      "order": 34
+      "order": 34,
+      "slot": "726,566"
     },
     {
-      "name": "Nico69",
+      "name": "Trajan",
       "tz": "EU",
       "level": "TG5",
       "order": 35
     },
     {
-      "name": "Sleepy",
-      "tz": "EU",
-      "level": "TG4",
-      "order": 36
-    },
-    {
       "name": "H£ROLİON",
       "tz": "EU",
       "level": "TG5",
+      "order": 36
+    },
+    {
+      "name": "Sleepy",
+      "tz": "EU",
+      "level": "TG4",
       "order": 37
     },
     {
-      "name": "BindingSpark",
+      "name": "Williamthe5Th",
       "tz": "EU",
-      "level": "TG3",
+      "level": "TG5",
       "order": 38
     },
     {
-      "name": "Williamthe5Th",
+      "name": "Célignefix",
       "tz": "EU",
       "level": "TG4",
       "order": 39
     },
     {
-      "name": "Célignefix",
+      "name": "Bubbzz",
       "tz": "EU",
       "level": "TG4",
       "order": 40
@@ -255,9 +269,9 @@
       "order": 42
     },
     {
-      "name": "Bubbzz",
+      "name": "Сквадной",
       "tz": "EU",
-      "level": "TG4",
+      "level": "TG5",
       "order": 43
     },
     {
@@ -267,9 +281,9 @@
       "order": 44
     },
     {
-      "name": "Сквадной",
+      "name": "BindingSpark",
       "tz": "EU",
-      "level": "TG5",
+      "level": "TG3",
       "order": 45
     },
     {
@@ -279,21 +293,21 @@
       "order": 46
     },
     {
-      "name": "ArtSgueiro",
+      "name": "Fatboi",
       "tz": "EU",
-      "level": "TG2",
+      "level": "TG3",
       "order": 47
     },
     {
-      "name": "Fatboi",
+      "name": "Moh Esam",
       "tz": "EU",
       "level": "TG3",
       "order": 48
     },
     {
-      "name": "unknown",
+      "name": "ArtSgueiro",
       "tz": "EU",
-      "level": "TG4",
+      "level": "TG2",
       "order": 49
     },
     {
@@ -303,39 +317,39 @@
       "order": 50
     },
     {
-      "name": "Moh Esam",
-      "tz": "EU",
-      "level": "TG3",
-      "order": 51
-    },
-    {
       "name": "SodaSundae",
       "tz": "EU",
       "level": "TG2",
-      "order": 52
+      "order": 51
     },
     {
       "name": "GigaHardMax",
       "tz": "EU",
       "level": "TG4",
-      "order": 53
+      "order": 52
     },
     {
       "name": "Timton",
       "tz": "EU",
-      "level": "TG3",
-      "order": 54
+      "level": "TG4",
+      "order": 53
     },
     {
       "name": "Pavel",
       "tz": "EU",
       "level": "TG3",
-      "order": 55
+      "order": 54
     },
     {
       "name": "Cameytomi",
       "tz": "EU",
       "level": "TG3",
+      "order": 55
+    },
+    {
+      "name": "unknown",
+      "tz": "EU",
+      "level": "TG4",
       "order": 56
     },
     {
@@ -351,13 +365,13 @@
       "order": 58
     },
     {
-      "name": "lonewolf",
+      "name": "Bombastic",
       "tz": "EU",
       "level": "TG2",
       "order": 59
     },
     {
-      "name": "Bombastic",
+      "name": "lonewolf",
       "tz": "EU",
       "level": "TG2",
       "order": 60
@@ -381,15 +395,15 @@
       "order": 2
     },
     {
-      "name": "ʅυƈια",
+      "name": "Almighty BP",
       "tz": "US",
-      "level": "TG6",
+      "level": "TG7",
       "order": 3
     },
     {
-      "name": "General Ri",
+      "name": "ʅυƈια",
       "tz": "US",
-      "level": "TG6",
+      "level": "TG7",
       "order": 4
     },
     {
@@ -399,9 +413,9 @@
       "order": 5
     },
     {
-      "name": "Almighty BP",
+      "name": "Kilroy",
       "tz": "US",
-      "level": "TG6",
+      "level": "TG8",
       "order": 6
     },
     {
@@ -411,75 +425,75 @@
       "order": 7
     },
     {
-      "name": "Kilroy",
+      "name": "General Ri",
       "tz": "US",
-      "level": "TG8",
+      "level": "TG6",
       "order": 8
     },
     {
-      "name": "Assaf",
+      "name": "Biy00",
       "tz": "US",
       "level": "TG6",
       "order": 9
     },
     {
-      "name": "Bard",
+      "name": "Kim Jo Nesy",
       "tz": "US",
       "level": "TG6",
       "order": 10
     },
     {
-      "name": "Espydogg",
+      "name": "Assaf",
       "tz": "US",
-      "level": "TG5",
+      "level": "TG6",
       "order": 11
     },
     {
-      "name": "BDReaper91",
+      "name": "Bard",
       "tz": "US",
       "level": "TG6",
       "order": 12
     },
     {
-      "name": "Biy00",
+      "name": "BDReaper91",
       "tz": "US",
-      "level": "TG5",
+      "level": "TG6",
       "order": 13
-    },
-    {
-      "name": "Kim Jo Nesy",
-      "tz": "US",
-      "level": "TG5",
-      "order": 14
-    },
-    {
-      "name": "Melchizedek",
-      "tz": "US",
-      "level": "TG5",
-      "order": 15
     },
     {
       "name": "Beetlebrox",
       "tz": "US",
       "level": "TG6",
-      "order": 16
-    },
-    {
-      "name": "JackiiieMOON32",
-      "tz": "US",
-      "level": "TG6",
-      "order": 17
+      "order": 14
     },
     {
       "name": "xian",
       "tz": "US",
       "level": "TG5",
+      "order": 15
+    },
+    {
+      "name": "Espydogg",
+      "tz": "US",
+      "level": "TG5",
+      "order": 16
+    },
+    {
+      "name": "Melchizedek",
+      "tz": "US",
+      "level": "TG6",
+      "order": 17
+    },
+    {
+      "name": "JackiiieMOON32",
+      "tz": "US",
+      "level": "TG6",
       "order": 18
     },
     {
-      "name": "Sir Esteban",
+      "name": "Punchikins",
       "tz": "US",
-      "level": "TG5",
+      "level": "TG6",
       "order": 19
     },
     {
@@ -489,9 +503,9 @@
       "order": 20
     },
     {
-      "name": "Punchikins",
+      "name": "Sir Esteban",
       "tz": "US",
-      "level": "TG6",
+      "level": "TG5",
       "order": 21
     },
     {
@@ -501,25 +515,25 @@
       "order": 22
     },
     {
-      "name": "TripinBallz",
+      "name": "Ryuuki",
       "tz": "US",
       "level": "TG5",
       "order": 23
     },
     {
-      "name": "lord Cwest",
+      "name": "TripinBallz",
       "tz": "US",
-      "level": "TG4",
+      "level": "TG5",
       "order": 24
     },
     {
-      "name": "Zachoff",
+      "name": "Sir Tbone",
       "tz": "US",
-      "level": "TG6",
+      "level": "TG4",
       "order": 25
     },
     {
-      "name": "Sir Tbone",
+      "name": "lord Cwest",
       "tz": "US",
       "level": "TG4",
       "order": 26
@@ -527,19 +541,19 @@
     {
       "name": "wasabiwonder",
       "tz": "US",
-      "level": "TG4",
+      "level": "TG5",
       "order": 27
     },
     {
-      "name": "Ryuuki",
+      "name": "Zachoff",
       "tz": "US",
-      "level": "TG5",
+      "level": "TG6",
       "order": 28
     },
     {
-      "name": "_YnoS_",
+      "name": "SantyFer",
       "tz": "US",
-      "level": "TG4",
+      "level": "TG3",
       "order": 29
     },
     {
@@ -549,15 +563,15 @@
       "order": 30
     },
     {
-      "name": "SantyFer",
+      "name": "_YnoS_",
       "tz": "US",
-      "level": "TG3",
+      "level": "TG4",
       "order": 31
     },
     {
       "name": "High Lordan",
       "tz": "US",
-      "level": "TG3",
+      "level": "TG4",
       "order": 32
     },
     {
