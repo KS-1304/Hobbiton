@@ -574,7 +574,7 @@
         var PICK = '#ffd400';
 
         var hub = null;          // hub.json: traps, hq, slots, terrain, resources, banners
-        var roster = [];         // [{name, level, tz 'EU'|'US', order (position within the time zone, 1 = nearest the trap)}]
+        var roster = [];         // [{name, level, tz 'EU'|'US', order (position within the time zone, 1 = nearest the trap), from 'MCC' if joining from mcc}]
         var placed = {};         // slot key -> {player, how}
         var spotOf = {};         // lower-case name -> slot
         var unplaced = [], problems = [];
@@ -668,7 +668,8 @@
                 var k = key(s), p = placed[k], c = COLORS[roleOf(s)] || '#888', sel = k === selectedKey;
                 slotLayers[k].setStyle({
                     color: sel ? PICK : '#333', weight: sel ? 4 : 1,
-                    fillColor: c, fillOpacity: p ? 0.6 : 0.15
+                    // moved in: darker (trap is 0.9); planned from mcc: a little lighter; free: palest
+                    fillColor: c, fillOpacity: !p ? 0.15 : p.how === 'moved' ? 0.78 : p.player.from === 'MCC' ? 0.5 : 0.6
                 });
                 if (sel) slotLayers[k].bringToFront();
                 var nm = p ? esc(p.player.name.length > 12 ? p.player.name.slice(0, 11) + '…' : p.player.name) : '';
@@ -826,7 +827,7 @@
                 'Changes stay in this browser until you <b>Export roster</b> and send the file to KHobbits.</p>' +
                 '<div class="ed-bar"><input type="search" class="ed-filter" placeholder="Filter by name…" autocomplete="off">' +
                 '<button type="button" class="ed-add"><span class="mdi mdi-account-plus"></span> Add player</button><span class="ed-count muted"></span></div>' +
-                '<div class="ed-wrap"><table class="ed"><thead><tr><th>Position</th><th></th><th>Name</th><th>Level</th><th>Time zone</th><th>Spot now</th><th title="Already moved in: keeps this spot">Moved in</th><th></th></tr></thead><tbody></tbody></table></div>' +
+                '<div class="ed-wrap"><table class="ed"><thead><tr><th>Position</th><th></th><th>Name</th><th>Level</th><th>Time zone</th><th>From</th><th>Spot now</th><th title="Already moved in: keeps this spot">Moved in</th><th></th></tr></thead><tbody></tbody></table></div>' +
                 '<div class="btns"><button type="button" class="cancel">Cancel</button><button type="button" class="primary">Apply</button></div></div>';
             document.body.appendChild(bg);
             var tbody = bg.querySelector('tbody'), filter = bg.querySelector('.ed-filter'), count = bg.querySelector('.ed-count');
@@ -836,7 +837,7 @@
             zones.forEach(function (z) {
                 var tr = document.createElement('tr'); tr.className = 'ed-head';
                 var t = trapByRole(z);
-                tr.innerHTML = '<td colspan="8" style="color:' + (COLORS[z] || '#333') + '">' + esc(z) + ' trap' + (t ? ' (' + esc(t.name) + ')' : '') + '</td>';
+                tr.innerHTML = '<td colspan="9" style="color:' + (COLORS[z] || '#333') + '">' + esc(z) + ' trap' + (t ? ' (' + esc(t.name) + ')' : '') + '</td>';
                 tbody.appendChild(tr); heads[z] = tr;
             });
             function rowsOf(z) { return Array.prototype.filter.call(tbody.querySelectorAll('tr.ed-row'), function (tr) { return tr.querySelector('.f-tz').value === z; }); }
@@ -871,6 +872,7 @@
                     '<td><input class="f-name" value="' + esc(p.name) + '" placeholder="Name"></td>' +
                     '<td><input class="f-level short" value="' + esc(p.level || '') + '" placeholder="TG5"></td>' +
                     '<td><select class="f-tz">' + zones.map(function (v) { return option(v, z); }).join('') + '</select></td>' +
+                    '<td><select class="f-from" title="Alliance they are joining from">' + ['H0B', 'MCC'].map(function (v) { return option(v, p.from === 'MCC' ? 'MCC' : 'H0B'); }).join('') + '</select></td>' +
                     '<td class="spot">' + (p.name ? spotText(p) : '') + '</td>' +
                     '<td style="text-align:center"><input type="checkbox" class="f-moved" title="Already moved in: keeps this spot"' + (p.slot ? ' checked' : '') + '></td>' +
                     '<td><button type="button" class="f-del" title="Remove player"><span class="mdi mdi-close"></span></button></td>';
@@ -909,6 +911,7 @@
                 tbody.querySelectorAll('tr.ed-row').forEach(function (tr) {
                     var name = tr.querySelector('.f-name').value.trim(); if (!name) return;
                     var q = { name: name, tz: tr.querySelector('.f-tz').value, level: tr.querySelector('.f-level').value.trim().toUpperCase(), order: +tr.querySelector('.f-pos').value };
+                    if (tr.querySelector('.f-from').value === 'MCC') q.from = 'MCC';
                     // "Moved in": keep the spot they had (or have right now, if just ticked)
                     if (tr.querySelector('.f-moved').checked) {
                         var cur = tr._p.name && spotOf[tr._p.name.toLowerCase()];
@@ -926,7 +929,7 @@
                 updated: new Date().toISOString().slice(0, 10),
                 note: 'order = position within the time zone (1 = nearest the trap).',
                 players: roster.slice().sort(function (a, b) { return a.tz.localeCompare(b.tz) || (a.order || 1e9) - (b.order || 1e9); })
-                    .map(function (p) { var o = { name: p.name, tz: p.tz, level: p.level || '', order: p.order }; if (p.slot) o.slot = p.slot; return o; })
+                    .map(function (p) { var o = { name: p.name, tz: p.tz, level: p.level || '', order: p.order }; if (p.from) o.from = p.from; if (p.slot) o.slot = p.slot; return o; })
             };
             var a = document.createElement('a');
             a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(out, null, 2));
@@ -939,7 +942,7 @@
             fetch('hub-roster.json').then(function (r) { return r.ok ? r.json() : { players: [] }; }).catch(function () { return { players: [] }; })
         ]).then(function (res) {
             hub = res[0];
-            roster = (res[1].players || []).map(function (p) { return { name: String(p.name), level: p.level || '', order: +p.order || 0, tz: p.tz || '', slot: p.slot || '' }; });
+            roster = (res[1].players || []).map(function (p) { return { name: String(p.name), level: p.level || '', order: +p.order || 0, tz: p.tz || '', from: p.from || '', slot: p.slot || '' }; });
             try {
                 var draft = JSON.parse(localStorage.getItem('hubRosterDraft') || 'null');
                 if (draft && draft.length && confirm('Use your unsaved roster edits from this browser?')) roster = draft;
