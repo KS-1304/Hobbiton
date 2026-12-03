@@ -137,8 +137,7 @@
       "name": "RaNjAh",
       "tz": "EU",
       "level": "TG5",
-      "order": 20,
-      "slot": "734,575"
+      "order": 20
     },
     {
       "name": "AnTym",
@@ -170,7 +169,8 @@
       "name": "badboys",
       "tz": "EU",
       "level": "TG5",
-      "order": 25
+      "order": 25,
+      "slot": "728,565"
     },
     {
       "name": "White_beard",
@@ -218,7 +218,8 @@
       "name": "gru",
       "tz": "EU",
       "level": "TG6",
-      "order": 32
+      "order": 32,
+      "slot": "734,575"
     },
     {
       "name": "Chispas",
@@ -244,7 +245,8 @@
       "name": "H£ROLİON",
       "tz": "EU",
       "level": "TG5",
-      "order": 36
+      "order": 36,
+      "slot": "734,577"
     },
     {
       "name": "Sleepy",
