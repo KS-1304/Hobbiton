@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "note": "order = position within the time zone (1 = nearest the trap).",
   "players": [
     {
@@ -418,10 +418,25 @@
       "from": "MCC"
     },
     {
+      "name": "FENIX",
+      "tz": "EU",
+      "level": "",
+      "order": 62,
+      "slot": "740,569"
+    },
+    {
+      "name": "Vicelli",
+      "tz": "EU",
+      "level": "",
+      "order": 63,
+      "slot": "740,571"
+    },
+    {
       "name": "Lord Helmschen",
       "tz": "US",
       "level": "TG7",
-      "order": 1
+      "order": 1,
+      "slot": "732,584"
     },
     {
       "name": "HarryP",
@@ -475,7 +490,8 @@
       "name": "Biy00",
       "tz": "US",
       "level": "TG6",
-      "order": 9
+      "order": 9,
+      "slot": "734,583"
     },
     {
       "name": "Kim Jo Nesy",
@@ -529,7 +545,8 @@
       "name": "Melchizedek",
       "tz": "US",
       "level": "TG6",
-      "order": 17
+      "order": 17,
+      "slot": "729,582"
     },
     {
       "name": "JackiiieMOON32",
@@ -568,7 +585,8 @@
       "name": "Ryuuki",
       "tz": "US",
       "level": "TG5",
-      "order": 23
+      "order": 23,
+      "slot": "729,592"
     },
     {
       "name": "TripinBallz",
@@ -615,7 +633,8 @@
       "name": "Ippon",
       "tz": "US",
       "level": "TG4",
-      "order": 30
+      "order": 30,
+      "slot": "725,588"
     },
     {
       "name": "_YnoS_",
